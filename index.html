@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>নগদ পেমেন্ট প্যানেল</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 10px; }
+        .card { background: white; width: 100%; max-width: 380px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden; padding-bottom: 20px; }
+        .header { background: #1a2a3a; color: white; padding: 15px; text-align: center; font-weight: bold; font-size: 18px; }
+        .nagad-logo { text-align: center; padding: 15px; }
+        .nagad-logo img { width: 120px; }
+        .red-box { background: #d10000; color: white; margin: 15px; padding: 20px; border-radius: 10px; }
+        .input-field { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 5px; text-align: center; font-size: 16px; box-sizing: border-box; outline: none; }
+        .instructions { font-size: 13px; list-style: none; padding: 0; line-height: 1.8; text-align: left; }
+        .verify-btn { background: #d10000; color: white; border: none; width: calc(100% - 30px); margin: 0 15px; padding: 15px; font-size: 18px; font-weight: bold; cursor: pointer; text-transform: uppercase; border-radius: 5px; }
+        .step { display: none; text-align: center; padding: 20px; }
+        .active { display: block; }
+        .success-icon { font-size: 50px; color: green; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">RX SMM ZONE ﷽</div>
+
+    <div id="step1" class="step active">
+        <h3>ডিপোজিট শুরু করুন</h3>
+        <input type="text" id="userId" class="input-field" placeholder="আপনার ইউজার আইডি দিন">
+        <input type="number" id="amount" class="input-field" placeholder="কত টাকা ডিপোজিট করবেন?">
+        <button class="verify-btn" onclick="goToStep2()">পরবর্তী ধাপ</button>
+    </div>
+
+    <div id="step2" class="step">
+        <div class="nagad-logo">
+            <img src="https://upload.wikimedia.org/wikipedia/en/thumb/d/d0/Nagad_Logo.svg/1200px-Nagad_Logo.svg.png" alt="Nagad">
+        </div>
+        <div class="red-box">
+            <p style="margin-top: 0; font-weight: bold;">টাকার পরিমাণ: ৳ <span id="displayAmount">0</span></p>
+            <input type="text" id="trxId" class="input-field" placeholder="ট্রানজেকশন আইডি দিন">
+            <ul class="instructions">
+                <li>১. *167# ডায়াল করে নগদ মেনুতে যান</li>
+                <li>২. "Send Money" এ ক্লিক করুন</li>
+                <li>৩. প্রাপক নম্বর: <b>01876866512</b></li>
+                <li>৪. পিন দিয়ে টাকা পাঠিয়ে TrxID টি এখানে দিন</li>
+            </ul>
+        </div>
+        <button class="verify-btn" onclick="sendToTelegram()">VERIFY</button>
+    </div>
+
+    <div id="step3" class="step">
+        <div class="success-icon">✔</div>
+        <h2 style="color: green;">রিকোয়েস্ট পাঠানো হয়েছে!</h2>
+        <p style="padding: 0 20px; line-height: 1.5;">আপনার ডিপোজিট রিকোয়েস্টটি সফলভাবে পাঠানো হয়েছে। এডমিন যাচাই করে আপনার একাউন্টে টাকা এড করে দিবে। অনুগ্রহ করে অপেক্ষা করুন।</p>
+        <button class="verify-btn" onclick="location.reload()">বন্ধ করুন</button>
+    </div>
+</div>
+
+<script>
+    let user_id = "";
+    let deposit_amount = "";
+
+    function goToStep2() {
+        user_id = document.getElementById('userId').value;
+        deposit_amount = document.getElementById('amount').value;
+
+        if(user_id === "" || deposit_amount === "") {
+            alert("সবগুলো ঘর পূরণ করুন!");
+            return;
+        }
+        document.getElementById('displayAmount').innerText = deposit_amount;
+        document.getElementById('step1').classList.remove('active');
+        document.getElementById('step2').classList.add('active');
+    }
+
+    function sendToTelegram() {
+        const trx = document.getElementById('trxId').value;
+        const botToken = "8369195608:AAHXFut6egcEieDfYW8EXJcuRdfe1IMjhdc"; 
+        const chatId = "7121033863";   
+
+        if(trx.trim() === "") {
+            alert("দয়া করে ট্রানজেকশন আইডিটি লিখুন!");
+            return;
+        }
+
+        const message = `🔔 *নতুন ডিপোজিট রিকোয়েস্ট!*\n\n👤 ইউজার আইডি: ${user_id}\n💰 টাকার পরিমাণ: ৳ ${deposit_amount}\n🆔 TrxID: ${trx}\n📍 স্ট্যাটাস: পেন্ডিং`;
+        const url = `https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(message)}&parse_mode=Markdown`;
+
+        fetch(url)
+        .then(response => {
+            if(response.ok) {
+                document.getElementById('step2').classList.remove('active');
+                document.getElementById('step3').classList.add('active');
+            } else {
+                alert("ত্রুটি! আবার চেষ্টা করুন।");
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
